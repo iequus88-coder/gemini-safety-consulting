@@ -1,6 +1,3 @@
-app/api/gate-check/route.ts
-
-
 import { NextRequest, NextResponse } from 'next/server';
 import { query, verifyKeyInPool } from '@/lib/db';
 import crypto from 'crypto';
