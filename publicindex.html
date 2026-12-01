@@ -1,0 +1,567 @@
+public/index.html
+
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>안전관제탑 v110-4c | B2B 산업안전보건법 정밀 밀키트 보고서</title>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #b45309;
+      --bg-paper: #ffffff;
+      --bg-canvas: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: "Pretendard", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.65;
+    }
+
+    /* 상단 제어 툴바 (인쇄 시 숨김) */
+    .toolbar {
+      max-width: 210mm;
+      margin: 0 auto 16px auto;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 18px;
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-pending {
+      background: #334155;
+      color: #e2e8f0;
+    }
+
+    .badge-pass {
+      background: #065f46;
+      color: #d1fae5;
+      border: 1px solid #10b981;
+    }
+
+    .badge-fail {
+      background: #991b1b;
+      color: #fee2e2;
+      border: 1px solid #ef4444;
+    }
+
+    .btn-print {
+      background: #f59e0b;
+      color: #0f172a;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-print:disabled {
+      background: #64748b;
+      color: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .gate-alert {
+      max-width: 210mm;
+      margin: 0 auto 14px auto;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: #fef2f2;
+      border: 1px solid #ef4444;
+      color: #991b1b;
+      font-size: 13px;
+      display: none;
+    }
+
+    .standalone-notice {
+      max-width: 210mm;
+      margin: 0 auto 14px auto;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #3b82f6;
+      color: #1e3a8a;
+      font-size: 12.5px;
+    }
+
+    /* A4 세로 규격 용지 */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: var(--bg-paper);
+      padding: 18mm 16mm;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+      border: 1px solid #cbd5e1;
+    }
+
+    .doc-header {
+      border-bottom: 3px solid #0f172a;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .doc-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+
+    .doc-subtitle {
+      margin: 4px 0 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .doc-meta-box {
+      text-align: right;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      font-size: 12px;
+    }
+
+    .meta-table th,
+    .meta-table td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+    }
+
+    .meta-table th {
+      background: #f8fafc;
+      width: 18%;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .section-card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 14px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .section-card-header {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 7px 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .section-card-body {
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #1e293b;
+      word-break: keep-all;
+    }
+
+    .section-card-body p {
+      margin: 0 0 8px 0;
+    }
+
+    .section-card-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-card-body ul,
+    .section-card-body ol {
+      margin: 4px 0 10px 0;
+      padding-left: 20px;
+    }
+
+    .section-card-body li {
+      margin-bottom: 4px;
+    }
+
+    /* B2B 정밀 보고서 마크다운 표 렌더링 스타일 */
+    .md-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px 0;
+      font-size: 11.8px;
+    }
+
+    .md-table th,
+    .md-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .md-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .doc-footer {
+      margin-top: 22px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .toolbar,
+      .gate-alert,
+      .standalone-notice {
+        display: none !important;
+      }
+      .a4-sheet {
+        width: 100%;
+        min-height: auto;
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <strong style="font-size: 14px;">안전관제탑 A4 출력 게이트</strong>
+      <span id="gate-badge" class="badge badge-pending">보고서 데이터 수신 및 서버 검증 대기 중</span>
+    </div>
+    <button id="print-btn" class="btn-print" onclick="window.print()" disabled>
+      A4 정밀 인쇄 / PDF 저장
+    </button>
+  </div>
+
+  <div id="standalone-notice" class="standalone-notice">
+    <strong>A4 정밀 출력 뷰어 안내:</strong> 안전관제탑 메인 관제실(STEP 3~4)에서 생성된 7대 규격 밀키트 보고서가 주입되면 서버 품질 게이트 검증 후 인쇄 버튼이 활성화됩니다.
+  </div>
+
+  <div id="gate-alert" class="gate-alert"></div>
+
+  <main class="a4-sheet" id="a4-container">
+    <header class="doc-header">
+      <div>
+        <h1 class="doc-title">산업안전보건법 정밀 자문 및 이행 밀키트 보고서</h1>
+        <p class="doc-subtitle">적용 기준일: 2026.10.27 시행 개정 산업안전보건법 (법률 제22122호) 및 하위 법령</p>
+      </div>
+      <div class="doc-meta-box">
+        <div>문서코드: <strong id="meta-vault-id">-</strong></div>
+        <div>발행일시: <span id="meta-issued-at">-</span></div>
+      </div>
+    </header>
+
+    <table class="meta-table">
+      <tbody>
+        <tr>
+          <th>표준 업종</th>
+          <td id="meta-industry">-</td>
+          <th>사업장 규모</th>
+          <td id="meta-scale">-</td>
+        </tr>
+        <tr>
+          <th>구독 계정</th>
+          <td id="meta-email">-</td>
+          <th>담당자 식별</th>
+          <td id="meta-user">-</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div id="sections-root">
+      <div class="section-card">
+        <div class="section-card-header">안내</div>
+        <div class="section-card-body">관제실에서 생성된 7대 규격 밀키트 데이터를 수신하면 자동으로 표·목록 구조화 조판 및 서버 검증을 수행합니다.</div>
+      </div>
+    </div>
+
+    <footer class="doc-footer">
+      <span>안전관제탑 v110-4c B2B 법규 정밀 관제 시스템</span>
+      <span>본 보고서는 2026.10.27 개정 법령 인덱스를 기준으로 작성되었습니다.</span>
+    </footer>
+  </main>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatInlineMarkdown(rawText) {
+      let safe = escapeHtml(rawText);
+      safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      return safe;
+    }
+
+    // 마크다운 표(|...|), 순서/비순서 목록, 문단을 A4 정밀 HTML로 변환
+    function renderStructuredBodyHtml(markdownBody) {
+      const lines = String(markdownBody || '').split(/\r?\n/);
+      const htmlChunks = [];
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i].trim();
+
+        if (!line) {
+          i++;
+          continue;
+        }
+
+        // 1. 마크다운 표 블록 감지 (| col1 | col2 |)
+        if (line.startsWith('|') && line.endsWith('|')) {
+          const tableLines = [];
+          while (i < lines.length && lines[i].trim().startsWith('|') && lines[i].trim().endsWith('|')) {
+            tableLines.push(lines[i].trim());
+            i++;
+          }
+
+          if (tableLines.length >= 2) {
+            const parseRow = (rowStr) =>
+              rowStr
+                .slice(1, -1)
+                .split('|')
+                .map((cell) => cell.trim());
+
+            const headers = parseRow(tableLines[0]);
+            const isSeparator = /^[\s|:-]+$/.test(tableLines[1]);
+            const dataStartIdx = isSeparator ? 2 : 1;
+
+            let tableHtml = '<table class="md-table"><thead><tr>';
+            for (const h of headers) {
+              tableHtml += '<th>' + formatInlineMarkdown(h) + '</th>';
+            }
+            tableHtml += '</tr></thead><tbody>';
+
+            for (let r = dataStartIdx; r < tableLines.length; r++) {
+              const cells = parseRow(tableLines[r]);
+              tableHtml += '<tr>';
+              for (let c = 0; c < headers.length; c++) {
+                tableHtml += '<td>' + formatInlineMarkdown(cells[c] || '') + '</td>';
+              }
+              tableHtml += '</tr>';
+            }
+            tableHtml += '</tbody></table>';
+            htmlChunks.push(tableHtml);
+            continue;
+          }
+        }
+
+        // 2. 비순서 목록 (- 또는 * 시작)
+        if (/^[-*]\s+/.test(line)) {
+          let listHtml = '<ul>';
+          while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+            const itemText = lines[i].trim().replace(/^[-*]\s+/, '');
+            listHtml += '<li>' + formatInlineMarkdown(itemText) + '</li>';
+            i++;
+          }
+          listHtml += '</ul>';
+          htmlChunks.push(listHtml);
+          continue;
+        }
+
+        // 3. 순서 목록 (1. 2. 시작)
+        if (/^\d+\.\s+/.test(line)) {
+          let olHtml = '<ol>';
+          while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+            const itemText = lines[i].trim().replace(/^\d+\.\s+/, '');
+            olHtml += '<li>' + formatInlineMarkdown(itemText) + '</li>';
+            i++;
+          }
+          olHtml += '</ol>';
+          htmlChunks.push(olHtml);
+          continue;
+        }
+
+        // 4. 소제목 (### ...)
+        if (/^###\s+/.test(line)) {
+          const subTitle = line.replace(/^###\s+/, '');
+          htmlChunks.push('<p style="font-weight:700; color:#0f172a; margin-top:8px;">' + formatInlineMarkdown(subTitle) + '</p>');
+          i++;
+          continue;
+        }
+
+        // 5. 일반 문단
+        htmlChunks.push('<p>' + formatInlineMarkdown(line) + '</p>');
+        i++;
+      }
+
+      return htmlChunks.join('');
+    }
+
+    function parseSevenSections(markdown) {
+      const text = String(markdown || '').trim();
+      const parts = text.split(/(?=^##\s+[1-7]\.)/gm).map((s) => s.trim()).filter(Boolean);
+      const parsed = [];
+
+      for (const part of parts) {
+        const firstNewline = part.indexOf('\n');
+        if (firstNewline === -1) {
+          parsed.push({ title: part.replace(/^##\s+/, ''), body: '' });
+        } else {
+          const title = part.slice(0, firstNewline).replace(/^##\s+/, '').trim();
+          const body = part.slice(firstNewline + 1).trim();
+          parsed.push({ title, body });
+        }
+      }
+      return parsed;
+    }
+
+    function renderSections(markdown) {
+      const root = document.getElementById('sections-root');
+      if (!root) return;
+
+      const sections = parseSevenSections(markdown);
+      if (sections.length === 0) {
+        root.innerHTML =
+          '<div class="section-card"><div class="section-card-header">보고서 본문</div><div class="section-card-body">' +
+          renderStructuredBodyHtml(markdown) +
+          '</div></div>';
+        return;
+      }
+
+      root.innerHTML = sections
+        .map(
+          (sec) =>
+            '<section class="section-card">' +
+            '<div class="section-card-header">' +
+            escapeHtml(sec.title) +
+            '</div>' +
+            '<div class="section-card-body">' +
+            renderStructuredBodyHtml(sec.body) +
+            '</div>' +
+            '</section>'
+        )
+        .join('');
+    }
+
+    async function verifyWithGateServer(markdown) {
+      const badge = document.getElementById('gate-badge');
+      const alertBox = document.getElementById('gate-alert');
+      const printBtn = document.getElementById('print-btn');
+
+      badge.className = 'badge badge-pending';
+      badge.textContent = '서버 7대 규격 게이트 검증 중...';
+      printBtn.disabled = true;
+      alertBox.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/gate-check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            action: 'mealkit_gate',
+            docType: 'SAFETY_MEALKIT',
+            htmlBody: markdown,
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'GATE_API_ERROR');
+        }
+
+        if (data.passed) {
+          badge.className = 'badge badge-pass';
+          badge.textContent = 'PASS · 7대 규격 및 2026.10.27 기준일 서버 검증 완료';
+          printBtn.disabled = false;
+        } else {
+          badge.className = 'badge badge-fail';
+          badge.textContent = '검증 보완 필요 · 서버 게이트 미통과';
+          const issues = [];
+          if (Array.isArray(data.missingSections) && data.missingSections.length > 0) {
+            issues.push('누락 항목: ' + data.missingSections.join(', '));
+          }
+          if (data.deprecatedLawFound) {
+            issues.push('폐지 구법(제2023-19호) 인용이 감지되었습니다.');
+          }
+          alertBox.textContent = '서버 품질 게이트 경고: ' + (issues.join(' / ') || '규격 미달');
+          alertBox.style.display = 'block';
+          printBtn.disabled = true;
+        }
+      } catch (err) {
+        badge.className = 'badge badge-fail';
+        badge.textContent = '서버 게이트 통신 오류';
+        alertBox.textContent = '검증 서버 연결 실패: ' + (err && err.message ? err.message : 'UNKNOWN');
+        alertBox.style.display = 'block';
+        printBtn.disabled = true;
+      }
+    }
+
+    // app/page.tsx(부모 창)에서 호출하는 공식 주입 인터페이스
+    window.set_printable_mealkit = function (payload) {
+      if (!payload || !payload.markdown) return;
+
+      const notice = document.getElementById('standalone-notice');
+      if (notice) notice.style.display = 'none';
+
+      document.getElementById('meta-vault-id').textContent = payload.vaultId ? 'MK-' + payload.vaultId : 'TEMP';
+      document.getElementById('meta-issued-at').textContent = new Date().toLocaleString('ko-KR');
+      document.getElementById('meta-industry').textContent = payload.industry || '-';
+      document.getElementById('meta-scale').textContent = payload.scaleMetric || '-';
+      document.getElementById('meta-email').textContent = payload.repEmail || '-';
+      document.getElementById('meta-user').textContent = payload.userLabel || '-';
+
+      renderSections(payload.markdown);
+      verifyWithGateServer(payload.markdown);
+    };
+  </script>
+</body>
+</html>
