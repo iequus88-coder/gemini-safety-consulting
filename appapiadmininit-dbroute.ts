@@ -1,6 +1,3 @@
-app/api/admin/init-db/route.ts
-
-
 import { NextRequest, NextResponse } from 'next/server';
 import { createDirectPool, verifyKeyInPool } from '@/lib/db';
 
