@@ -1,5 +1,3 @@
-proxy.ts
-
 import { NextRequest, NextResponse } from 'next/server';
 import { query, withTransaction } from '@/lib/db';
 import crypto from 'crypto';
