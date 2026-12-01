@@ -1,6 +1,3 @@
-app/api/cron/keep-alive/route.ts
-
-
 import { NextRequest, NextResponse } from 'next/server';
 import { query, timingSafeEqualStr } from '@/lib/db';
 
