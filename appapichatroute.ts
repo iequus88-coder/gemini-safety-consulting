@@ -1,5 +1,3 @@
-app/api/chat/route.ts
-
 import { NextRequest } from 'next/server';
 import { query, withTransaction, verifyKeyInPool } from '@/lib/db';
 import crypto from 'crypto';
@@ -548,8 +546,3 @@ ${lawSummary || '- 산업안전보건법 (법률 제22122호, 시행일: 2026-10
     return Response.json({ ok: false, error: 'CHAT_FATAL_ERROR', message }, { status });
   }
 }
-```[cite: 2]
-
----
-
-7번~9번 파일 커밋을 마치시면 **"다음 (pkg3)"**이라고 입력해 주세요. 마지막 10번(`app/page.tsx`)과 11번(`public/index.html`) 파일도 바로 전체 코드블록으로 올려드릴게요.
