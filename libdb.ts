@@ -1,6 +1,3 @@
-lib/db.ts
-
-
 import { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 import crypto from 'crypto';
 
