@@ -12,7 +12,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ko">
-      <body style={{ margin: 0, padding: 0 }}>{children}</body>
+      <head>
+        <script src="https://cdn.tailwindcss.com"></script>
+      </head>
+      <body
+        className="bg-slate-950 text-slate-100 antialiased"
+        style={{ margin: 0, padding: 0 }}
+      >
+        {children}
+      </body>
     </html>
   );
 }
