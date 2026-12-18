@@ -12,9 +12,12 @@ const HONEYPOT_PATHS = [
   '/config.php',
 ];
 
+// 3-3단계 인증 → 4단계 → 5단계(최초 1회 직원 등록) 및 비상 게이트 공개 경로 전면 허용
 const PUBLIC_EXACT_PATHS = new Set([
   '/login',
   '/gate',
+  '/register',
+  '/onboarding',
   '/index.html',
   '/favicon.ico',
 ]);
@@ -120,14 +123,14 @@ export function middleware(req: NextRequest): NextResponse {
     return NextResponse.next();
   }
 
-  // 2. Honeypot 경로 즉시 차단
+  // 2. Honeypot 경로 차단
   if (HONEYPOT_PATHS.some((p) => lowerPath.startsWith(p))) {
     return applySecurityHeaders(
       NextResponse.json({ ok: false, error: 'FORBIDDEN' }, { status: 403 })
     );
   }
 
-  // 3. IP 기반 Rate-Limit 검사 (크론·비상키 동기화 웹훅 제외)
+  // 3. IP 기반 Rate-Limit 검사
   const isInternalWebhook =
     pathname.startsWith('/api/cron/keep-alive') ||
     pathname.startsWith('/api/sync/emergency-key');
@@ -144,7 +147,7 @@ export function middleware(req: NextRequest): NextResponse {
     }
   }
 
-  // 4. API 요청 Origin 검증 (서버-투-서버 호출은 Origin 미포함으로 통과)
+  // 4. API Origin 검증
   if (pathname.startsWith('/api/') && !isInternalWebhook) {
     const origin = req.headers.get('origin');
     if (!isAllowedOrigin(origin, req.nextUrl.origin)) {
@@ -154,26 +157,20 @@ export function middleware(req: NextRequest): NextResponse {
     }
   }
 
-  // 5. 공개 경로 허용 (/login, /gate, /api/auth/*, /api/sync/emergency-key, /api/cron/keep-alive, /index.html 등)
+  // 5. 공개 경로 허용
   if (isPublicPath(pathname)) {
     return applySecurityHeaders(NextResponse.next());
   }
 
-  // 6. 세션 쿠키 1차 검증 (실제 DB 세션 해시·만료 검증은 Node.js API 라우트에서 수행)
-  const rawSessionCookie = req.cookies.get(SESSION_COOKIE_NAME)?.value?.trim();
-  const hasWellFormedToken = Boolean(rawSessionCookie && /^[a-f0-9]{64}$/i.test(rawSessionCookie));
-
-  if (!hasWellFormedToken) {
+  // 6. 세션 쿠키 검증 — 미인증 시 만료 프리뷰 주소가 아닌 현재 도메인 /login으로 안전 이동
+  const sessionToken = req.cookies.get(SESSION_COOKIE_NAME)?.value;
+  if (!sessionToken) {
     if (pathname.startsWith('/api/')) {
       return applySecurityHeaders(
-        NextResponse.json({ ok: false, error: 'UNAUTHORIZED_SESSION' }, { status: 401 })
+        NextResponse.json({ ok: false, error: 'UNAUTHORIZED' }, { status: 401 })
       );
     }
-    const loginUrl = req.nextUrl.clone();
-    loginUrl.pathname = '/login';
-    if (pathname !== '/') {
-      loginUrl.searchParams.set('redirect', pathname);
-    }
+    const loginUrl = new URL('/login', req.url);
     return applySecurityHeaders(NextResponse.redirect(loginUrl));
   }
 
