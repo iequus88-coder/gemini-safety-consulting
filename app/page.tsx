@@ -101,10 +101,18 @@ export default function SafetyControlTowerHome() {
 
   useEffect(() => {
     let mounted = true;
+    const params =
+      typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const keyParam = params?.get('key')?.trim() || '';
+
     fetch('/api/auth/login', { cache: 'no-store' })
       .then(async (res) => {
         if (!res.ok) {
-          router.replace('/login');
+          if (keyParam) {
+            router.replace(`/login?key=${encodeURIComponent(keyParam)}&mode=register`);
+          } else {
+            router.replace('/login');
+          }
           return null;
         }
         return res.json();
